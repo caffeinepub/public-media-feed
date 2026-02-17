@@ -1,0 +1,14 @@
+{
+  "frontend/src/index.css": "Global styles with vibrant coral/orange OKLCH color system, custom feed and post card component classes, and Inter font family.",
+  "frontend/src/App.tsx": "Main app shell with sticky header (logo + navigation), view switcher between feed and post composer (admin-only), and footer with attribution.",
+  "frontend/src/components/FeedView.tsx": "Public feed viewer displaying posts in chronological order with loading, error, empty states, and subtle polling indicator.",
+  "frontend/src/components/PostCard.tsx": "Individual post card component rendering timestamp, text content, and inline media with hover effects.",
+  "frontend/src/components/MediaRenderer.tsx": "Media display component that renders images or videos from ExternalBlob direct URLs with loading states and fallback handling.",
+  "frontend/src/components/OwnerPostComposer.tsx": "Admin-only post creation form with text input, image/video upload, file size validation, progress tracking, and error handling with proper TypeScript typing for mediaBlob variable.",
+  "frontend/src/hooks/useFeed.ts": "React Query hook for fetching feed posts with automatic polling every 7 seconds and background refetch enabled.",
+  "frontend/src/hooks/useCreatePost.ts": "React Query mutation hook for creating posts with automatic feed invalidation on success.",
+  "frontend/src/hooks/useMediaUpload.ts": "Custom hook managing file-to-ExternalBlob conversion with upload progress tracking and error handling.",
+  "frontend/src/hooks/useAdminToken.ts": "Hook for retrieving and checking admin token from URL hash via secure parameter utilities.",
+  "frontend/src/lib/uploadConstants.ts": "Upload configuration constants including 50MB max size and allowed image/video MIME types.",
+  "frontend/src/lib/pollingConfig.ts": "Polling configuration with 7-second interval for automatic feed updates."
+}

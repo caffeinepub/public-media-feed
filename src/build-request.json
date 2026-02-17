@@ -1,0 +1,220 @@
+{
+  "kind": "build_request",
+  "title": "Public read-only media feed with owner-only posting and polling updates",
+  "projectName": "Public Media Feed",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement backend data model and APIs for a public feed of posts that can include text plus optional photo or video media, and return posts ordered newest-first.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-4",
+          "msg-6"
+        ],
+        "quotes": [
+          "I just need a video feed (that me) I can upload photo and videos and text, and others can just view it. Like read only.",
+          "No auth, everyone",
+          "Yes yes and yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes a query method to list posts with pagination support (e.g., limit + cursor/offset).",
+        "Returned posts are ordered with newest posts first.",
+        "Each post supports: id, createdAt timestamp, text (optional), mediaType (none|image|video), mediaId (optional), and basic metadata (e.g., filename, contentType, byteSize when media exists)."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Restrict post creation (text/photo/video uploads) to the owner only while keeping the feed publicly readable without login.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-4",
+          "msg-6"
+        ],
+        "quotes": [
+          "others can just view it. Like read only.",
+          "No auth, everyone",
+          "Yes yes and yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Anyone (unauthenticated) can call the read APIs to list posts and fetch media.",
+        "Creating posts and uploading media requires an owner/admin check enforced by the backend.",
+        "The owner/admin mechanism is configurable without requiring viewer authentication (e.g., admin secret/token checked by the backend).",
+        "If the admin check fails, write APIs reject with a clear error message."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Support photo/video uploads with an enforced maximum upload size and a chunked upload flow suitable for large media.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-5",
+          "msg-6"
+        ],
+        "quotes": [
+          "For video uploads, should I enforce a maximum size per upload (for example 50MB) so the storage canister doesn’t run out of cycles too fast?",
+          "Yes yes and yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend enforces a maximum total size per media upload (configurable; default to the agreed limit) and rejects uploads that exceed it.",
+        "Media upload works via chunks (init upload -> upload chunk(s) -> finalize) to avoid message size limits.",
+        "After finalize, a mediaId is returned and can be attached to a new post.",
+        "Frontend uploader shows progress and displays a clear error if the file exceeds the maximum size."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Create a public viewer UI that shows the feed in chronological order (newest first) and supports viewing text, images, and videos inline.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-5",
+          "msg-6"
+        ],
+        "quotes": [
+          "I can upload photo and videos and text, and others can just view it.",
+          "Should the feed show your posts in chronological order with newest at the top?",
+          "Yes yes and yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The main page displays posts newest-first.",
+        "Text-only posts render cleanly with timestamps.",
+        "Image posts render an image preview inline.",
+        "Video posts render a playable video element inline (or a click-to-play detail view if needed).",
+        "The UI is readable and usable without signing in."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Add an owner-only posting UI (text + optional image/video) protected by the same owner/admin mechanism, while keeping viewing completely public.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-4",
+          "msg-6"
+        ],
+        "quotes": [
+          "that me) I can upload photo and videos and text, and others can just view it. Like read only.",
+          "No auth, everyone",
+          "Yes yes and yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "There is a clearly separated upload/post screen or section for the owner.",
+        "The owner can create: text-only posts, image posts, and video posts.",
+        "The UI requests the admin credential (e.g., admin token) to enable posting, without requiring viewer login.",
+        "If not authorized, the UI prevents posting and shows an English error message returned by the backend."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Implement automatic update behavior for viewers using periodic polling (no true real-time), so new posts appear without manual refresh.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-3",
+          "msg-5",
+          "msg-6"
+        ],
+        "quotes": [
+          "When you say “real time,” do you mean others should instantly see new posts, or is a normal refresh-based feed acceptable?",
+          "Is it okay if viewers see new posts by refreshing or by automatic periodic polling (e.g., every 5–10 seconds)?",
+          "Yes yes and yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Feed data refetches automatically on an interval (configurable; default within 5–10 seconds).",
+        "New posts appear after a poll cycle without a full page reload.",
+        "Polling does not block scrolling/interaction; loading states are unobtrusive."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Define and apply a coherent visual theme for the app (colors, typography, spacing, and component styling) and use it consistently across viewer and owner posting screens.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-0"
+        ],
+        "quotes": [
+          "Use English for any user-facing text in the build request."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Theme is applied consistently across primary pages and key components (feed list, post cards, upload form, buttons, inputs).",
+        "Avoid a default-looking UI; the theme feels intentional and cohesive.",
+        "All user-facing UI text is in English."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Add basic safety/UX constraints: friendly error handling for failed uploads, failed fetches, and oversized files; show empty-state when there are no posts.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-5",
+          "msg-6"
+        ],
+        "quotes": [
+          "I can upload videos, text, etc in real time.",
+          "should I enforce a maximum size per upload",
+          "Yes yes and yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "If the feed cannot load, the UI shows an English error message with a retry action.",
+        "If an upload fails mid-way, the UI shows an English error and allows retry.",
+        "When there are zero posts, an empty-state message is shown in English."
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "text": "Generate and include static image assets for branding and empty-state illustration, and render them from the frontend as static assets.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "I just need a video feed (that me) I can upload photo and videos and text, and others can just view it. Like read only."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Generated images are placed under frontend/public/assets/generated and referenced directly by the frontend.",
+        "A logo is displayed in the app header/nav.",
+        "An empty-state illustration is displayed when the feed has no posts."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor (all logic in backend/main.mo).",
+    "Do not implement true real-time (no WebSockets); use periodic polling only.",
+    "Viewer access must remain public with no login.",
+    "Do not edit any frontend immutable paths listed in SYSTEM_CONTEXT (compose existing UI components instead)."
+  ],
+  "nonGoals": [
+    "Multi-canister architecture for storage.",
+    "Third-party authentication providers (only Internet Identity exists, but viewer auth is not desired here).",
+    "External databases or third-party media hosting/CDNs.",
+    "True real-time live updates (push-based)."
+  ],
+  "imageRequirements": {
+    "required": [
+      "Minimalist monochrome logo mark with a subtle “feed” motif (app-logo.dim_512x512.png)",
+      "Simple empty-state illustration: a clean camera + text lines motif in the chosen theme style (empty-feed-illustration.dim_1200x600.png)"
+    ],
+    "edits": []
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T22:49:04.587Z",
+  "summary": "Diff adds a Motoko backend actor with a simple post map and a React frontend with feed viewer, owner post composer, polling, and styling. However, several core BuildRequest requirements are missing or implemented differently: backend post model/API shape and pagination are not present; owner-only authorization is based on caller permissions/Internet Identity rather than a configurable admin secret/token without viewer login; and the required chunked upload flow with backend-enforced max size is not evidenced. Some extra features (user profiles, Internet Identity auth plumbing, and attribution footer) appear unrequested.",
+  "missing_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "Backend list API must support pagination (limit + cursor/offset) and return posts ordered newest-first with required fields (id, createdAt, optional text, mediaType, mediaId, and media metadata).",
+      "reason": "Backend exposes only `getFeed() : async [Post]` with no pagination parameters, and the `Post` type uses `content`, `timestamp`, and `media : [ExternalBlob]` rather than the specified fields (createdAt/text/mediaType/mediaId/metadata).",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Owner/admin mechanism must be configurable without requiring viewer authentication (e.g., admin secret/token checked by backend), while keeping read APIs public without login.",
+      "reason": "Backend write auth is enforced via `AccessControl.hasPermission(... caller, #admin)` (principal-based). Frontend initializes access control with a secret only when an Internet Identity `identity` exists; when not authenticated it creates an anonymous actor and does not initialize admin secret. This implies posting requires II login (or at least a non-anonymous identity) rather than purely a backend-checked admin token without viewer authentication.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useActor.ts",
+        "frontend/src/hooks/useInternetIdentity.ts",
+        "frontend/src/hooks/useAdminToken.ts"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "requirement": "Chunked upload flow (init -> chunks -> finalize) with backend-enforced maximum total size per media upload; frontend should show progress and clear oversize errors.",
+      "reason": "No backend APIs for chunked upload (init/chunk/finalize) or size enforcement are shown. Frontend upload reads the whole file into memory (`file.arrayBuffer()`), then uses `ExternalBlob.fromBytes(bytes)`—not an init/chunk/finalize flow. File size is checked client-side only; backend-side max size rejection is not evidenced.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useMediaUpload.ts",
+        "frontend/src/lib/uploadConstants.ts",
+        "frontend/src/components/OwnerPostComposer.tsx"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Owner-only posting UI should be protected by the same owner/admin mechanism without requiring viewer login; if not authorized, UI prevents posting and shows backend English error.",
+      "reason": "Posting UI navigation is gated by presence of URL token (`hasToken`), but backend authorization uses caller admin permission. Additionally, actor initialization calls `_initializeAccessControlWithSecret(adminToken)` only when `identity` exists, suggesting II login is required for posting. Clear display of backend-provided unauthorized error in the UI is not evidenced in the provided (truncated) composer code; it mostly uses `alert(...)` and logs errors.",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend/src/hooks/useActor.ts",
+        "frontend/src/components/OwnerPostComposer.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "requirement": "Generated static image assets must be included under `frontend/public/assets/generated` (logo + empty-state illustration) and rendered by the frontend.",
+      "reason": "Frontend references the required asset paths, but the diff summary does not include the actual image files under `frontend/public/assets/generated` (added files list does not show them; 3 added files were omitted due to limits, but their paths are not evidenced).",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/FeedView.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "User profile management endpoints (get/save user profiles) with user/admin authorization.",
+      "reason": "Not requested in BuildRequest; adds extra APIs and authorization paths unrelated to the media feed.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "description": "Internet Identity authentication provider and identity-based actor initialization as a core mechanism.",
+      "reason": "BuildRequest explicitly states viewer access must remain public with no login, and owner/admin mechanism should not require viewer authentication; diff introduces II auth plumbing and conditions admin initialization on having an identity.",
+      "evidence": [
+        "frontend/src/hooks/useInternetIdentity.ts",
+        "frontend/src/hooks/useActor.ts",
+        "frontend/src/main.tsx"
+      ]
+    },
+    {
+      "description": "Caffeine.ai attribution footer with external link and URL utm parameters.",
+      "reason": "Not requested as part of requirements.",
+      "evidence": [
+        "frontend/src/App.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.72,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/FeedView.tsx",
+    "frontend/src/components/MediaRenderer.tsx",
+    "frontend/src/components/OwnerPostComposer.tsx",
+    "frontend/src/components/PostCard.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useAdminToken.ts",
+    "frontend/src/hooks/useCreatePost.ts",
+    "frontend/src/hooks/useFeed.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useMediaUpload.ts",
+    "frontend/src/index.css",
+    "frontend/src/lib/pollingConfig.ts",
+    "frontend/src/lib/uploadConstants.ts",
+    "frontend/src/main.tsx",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

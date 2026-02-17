@@ -1,0 +1,220 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Public read-only media feed frontend (viewer + owner posting + polling)",
+  "requirements": [
+    {
+      "id": "REQ-3",
+      "summary": "Provide owner media upload UI with max-size validation and progress, using a chunked-capable blob abstraction.",
+      "acceptanceCriteria": [
+        "Frontend uploader shows progress and displays a clear error if the file exceeds the maximum size."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/uploadConstants.ts",
+          "operation": "create",
+          "description": "Define frontend upload constraints (e.g., default max upload size and allowed media types) to enforce oversized-file checks before starting uploads."
+        },
+        {
+          "path": "frontend/src/hooks/useMediaUpload.ts",
+          "operation": "create",
+          "description": "Implement a reusable media upload hook that converts a selected file into an uploadable blob object and exposes progress + error state. Use the selected component blob-storage (ExternalBlob.withUploadProgress) to support large/chunked uploads and progress reporting; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/OwnerPostComposer.tsx",
+          "operation": "create",
+          "description": "Create the owner post composer UI (text + optional image/video picker) showing upload progress and enforcing max-size checks before upload. Use the selected component blob-storage (ExternalBlob.fromBytes + withUploadProgress) to upload media with progress; verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Build a public feed viewer UI that renders newest-first posts with inline text, images, and videos (no login required).",
+      "acceptanceCriteria": [
+        "The main page displays posts newest-first.",
+        "Text-only posts render cleanly with timestamps.",
+        "Image posts render an image preview inline.",
+        "Video posts render a playable video element inline (or a click-to-play detail view if needed).",
+        "The UI is readable and usable without signing in."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useFeed.ts",
+          "operation": "create",
+          "description": "Add a feed data hook that fetches posts from the backend actor and returns loading/error states for the viewer UI."
+        },
+        {
+          "path": "frontend/src/components/MediaRenderer.tsx",
+          "operation": "create",
+          "description": "Add a media renderer that displays images/videos inline using the media object's direct URL. Use the selected component blob-storage (ExternalBlob.getDirectURL) to render media via browser-cached streaming URLs; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/PostCard.tsx",
+          "operation": "create",
+          "description": "Create a post card component to render timestamp, text content, and inline media (via MediaRenderer) with consistent styling."
+        },
+        {
+          "path": "frontend/src/components/FeedView.tsx",
+          "operation": "create",
+          "description": "Create the public feed view that lists posts newest-first, handles loading/error/empty states, and remains accessible without any sign-in."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Create the top-level app shell with header (logo), public FeedView as the default content, and navigation to the owner posting section (without requiring viewer login)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Add an owner-only posting section gated by an admin credential (token), while keeping viewing public and read-only.",
+      "acceptanceCriteria": [
+        "There is a clearly separated upload/post screen or section for the owner.",
+        "The owner can create: text-only posts, image posts, and video posts.",
+        "The UI requests the admin credential (e.g., admin token) to enable posting, without requiring viewer login.",
+        "If not authorized, the UI prevents posting and shows an English error message returned by the backend."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/AdminGate.tsx",
+          "operation": "create",
+          "description": "Implement a lightweight admin-gate wrapper that requests an admin token and conditionally enables the OwnerPostComposer without impacting public viewing. It should display backend authorization errors in English when posting is rejected."
+        },
+        {
+          "path": "frontend/src/hooks/useCreatePost.ts",
+          "operation": "create",
+          "description": "Add a post-creation hook that submits text + optional media to the backend and surfaces backend errors for display in the owner UI."
+        },
+        {
+          "path": "frontend/src/hooks/useAdminToken.ts",
+          "operation": "create",
+          "description": "Create a small hook to read/persist the admin token from the URL hash/session (reusing existing urlParams utilities) and expose it to the UI for owner posting enablement."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the owner-only posting section into the app (e.g., a dedicated section/tab) using AdminGate + OwnerPostComposer, while keeping the feed view public and always accessible."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Implement periodic polling so the feed refreshes automatically without a full page reload.",
+      "acceptanceCriteria": [
+        "Feed data refetches automatically on an interval (configurable; default within 5–10 seconds).",
+        "New posts appear after a poll cycle without a full page reload.",
+        "Polling does not block scrolling/interaction; loading states are unobtrusive."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/pollingConfig.ts",
+          "operation": "create",
+          "description": "Define the default polling interval (within 5–10 seconds) and make it easy to adjust in one place."
+        },
+        {
+          "path": "frontend/src/hooks/useFeed.ts",
+          "operation": "modify",
+          "description": "Enable unobtrusive polling in the feed query (interval-based refetch) so new posts appear without a full reload and without blocking interaction."
+        },
+        {
+          "path": "frontend/src/components/FeedView.tsx",
+          "operation": "modify",
+          "description": "Adjust loading indicators to be unobtrusive during background polling and ensure the list updates smoothly when new posts arrive."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Apply a cohesive visual theme (colors/typography/spacing) consistently across viewer and owner posting screens, with all text in English.",
+      "acceptanceCriteria": [
+        "Theme is applied consistently across primary pages and key components (feed list, post cards, upload form, buttons, inputs).",
+        "Avoid a default-looking UI; the theme feels intentional and cohesive.",
+        "All user-facing UI text is in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Add global theme styles using the existing Tailwind/CSS variable approach (define cohesive color palette, typography defaults, spacing rhythm) to avoid a default-looking UI."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Adjust/extend theme tokens (colors, radius, shadows, typography) as needed to support the cohesive app theme consistently across components."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Apply the shared layout styling (header, container, spacing) and ensure all user-facing text strings are in English across navigation and section labels."
+        },
+        {
+          "path": "frontend/src/components/PostCard.tsx",
+          "operation": "modify",
+          "description": "Align post card typography/spacing and media presentation to the global theme for a consistent look."
+        },
+        {
+          "path": "frontend/src/components/OwnerPostComposer.tsx",
+          "operation": "modify",
+          "description": "Align owner composer inputs/buttons/progress styling to the global theme and ensure all labels/help text are in English."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Add friendly error handling and UX states for failed fetches/uploads, oversized files, and empty feed.",
+      "acceptanceCriteria": [
+        "If the feed cannot load, the UI shows an English error message with a retry action.",
+        "If an upload fails mid-way, the UI shows an English error and allows retry.",
+        "When there are zero posts, an empty-state message is shown in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/FeedView.tsx",
+          "operation": "modify",
+          "description": "Add a friendly fetch-error state with an English message and retry action; add an English empty state when there are no posts (and render the empty-state illustration asset per REQ-9)."
+        },
+        {
+          "path": "frontend/src/components/OwnerPostComposer.tsx",
+          "operation": "modify",
+          "description": "Add friendly English error messaging for upload/post failures with a retry path, and an oversized-file error using the configured max upload size."
+        },
+        {
+          "path": "frontend/src/components/ErrorBanner.tsx",
+          "operation": "create",
+          "description": "Create a small reusable error banner/toast-like component for consistent English error display across feed loading and owner posting flows."
+        }
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "summary": "Include generated static branding/empty-state images and render them from the frontend as static assets.",
+      "acceptanceCriteria": [
+        "Generated images are placed under frontend/public/assets/generated and referenced directly by the frontend.",
+        "A logo is displayed in the app header/nav.",
+        "An empty-state illustration is displayed when the feed has no posts."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/public/assets/generated/app-logo.dim_512x512.png",
+          "operation": "create",
+          "description": "Add the generated branding logo asset at the required path: frontend/public/assets/generated/app-logo.dim_512x512.png."
+        },
+        {
+          "path": "frontend/public/assets/generated/empty-feed-illustration.dim_1200x600.png",
+          "operation": "create",
+          "description": "Add the generated empty-state illustration asset at the required path: frontend/public/assets/generated/empty-feed-illustration.dim_1200x600.png."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Render the logo in the app header/nav by referencing the static asset at frontend/public/assets/generated/app-logo.dim_512x512.png."
+        },
+        {
+          "path": "frontend/src/components/FeedView.tsx",
+          "operation": "modify",
+          "description": "Render the empty-state illustration when the feed has no posts by referencing the static asset at frontend/public/assets/generated/empty-feed-illustration.dim_1200x600.png."
+        }
+      ]
+    }
+  ]
+}

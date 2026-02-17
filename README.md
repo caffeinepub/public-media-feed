@@ -1,2 +1,3 @@
-# public-media-feed
-Exported from Caffeine project: Public Media Feed
+## Public Media Feed
+
+To run app build and run docker image: `docker build -t app . docker run -it --network host app`

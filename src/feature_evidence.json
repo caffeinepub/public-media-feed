@@ -1,0 +1,161 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-support-photo-video-uploads-with-an-enforced-maximum-upload-size-and-a-chunked-upload-flow-suitable-for-large-media",
+      "featureTitle": "Support photo/video uploads with an enforced maximum upload size and a chunked upload flow suitable for large media.",
+      "files": [
+        "frontend/src/components/OwnerPostComposer.tsx",
+        "frontend/src/hooks/useMediaUpload.ts",
+        "frontend/src/lib/uploadConstants.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-create-a-public-viewer-ui-that-shows-the-feed-in-chronological-order-newest-first-and-supports-viewing-text-images-and-videos-inline",
+      "featureTitle": "Create a public viewer UI that shows the feed in chronological order (newest first) and supports viewing text, images, and videos inline.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/FeedView.tsx",
+        "frontend/src/components/MediaRenderer.tsx",
+        "frontend/src/components/PostCard.tsx",
+        "frontend/src/hooks/useFeed.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-an-owner-only-posting-ui-text-optional-image-video-protected-by-the-same-owner-admin-mechanism-while-keeping-viewing-completely-public",
+      "featureTitle": "Add an owner-only posting UI (text + optional image/video) protected by the same owner/admin mechanism, while keeping viewing completely public.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/hooks/useAdminToken.ts",
+        "frontend/src/hooks/useCreatePost.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-5"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-automatic-update-behavior-for-viewers-using-periodic-polling-no-true-real-time-so-new-posts-appear-without-manual-refresh",
+      "featureTitle": "Implement automatic update behavior for viewers using periodic polling (no true real-time), so new posts appear without manual refresh.",
+      "files": [
+        "frontend/src/components/FeedView.tsx",
+        "frontend/src/hooks/useFeed.ts",
+        "frontend/src/lib/pollingConfig.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-6"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-define-and-apply-a-coherent-visual-theme-for-the-app-colors-typography-spacing-and-component-styling-and-use-it-consistently-across-viewer-and-owner-posting-screens",
+      "featureTitle": "Define and apply a coherent visual theme for the app (colors, typography, spacing, and component styling) and use it consistently across viewer and owner posting screens.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/OwnerPostComposer.tsx",
+        "frontend/src/components/PostCard.tsx",
+        "frontend/src/index.css",
+        "frontend/tailwind.config.js"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-7"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-basic-safety-ux-constraints-friendly-error-handling-for-failed-uploads-failed-fetches-and-oversized-files-show-empty-state-when-there-are-no-posts",
+      "featureTitle": "Add basic safety/UX constraints: friendly error handling for failed uploads, failed fetches, and oversized files; show empty-state when there are no posts.",
+      "files": [
+        "frontend/src/components/FeedView.tsx",
+        "frontend/src/components/OwnerPostComposer.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-8"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-generate-and-include-static-image-assets-for-branding-and-empty-state-illustration-and-render-them-from-the-frontend-as-static-assets",
+      "featureTitle": "Generate and include static image assets for branding and empty-state illustration, and render them from the frontend as static assets.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/FeedView.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-9"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
